@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CGPA Calculator</title>
+  <style>
+    /* ---------- Global Styles ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .calculator {
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      text-align: center;
+      color: #222;
+      margin-bottom: 20px;
+      font-size: 26px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 6px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      margin-bottom: 15px;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: #3a7bd5;
+      box-shadow: 0 0 6px rgba(58,123,213,0.2);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #2b6ac9, #00a7cc);
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #f5f7fa;
+      border-left: 6px solid #3a7bd5;
+      font-size: 18px;
+      color: #222;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Subject Fields Grid */
+    .subject-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-weight: 600;
+      color: #666;
+      margin: 15px 0 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h1>CGPA Calculator</h1>
+    
+    <label for="subjects">Number of Subjects</label>
+    <input type="number" id="subjects" min="1" placeholder="Enter number of subjects"/>
+
+    <button type="button" onclick="generateFields()">Generate Fields</button>
+
+    <div id="marksForm"></div>
+
+    <button type="button" onclick="calculateCGPA()">Calculate CGPA</button>
+
+    <div id="result" class="result" style="display:none;"></div>
+  </div>
+
+  <script>
+    function generateFields() {
+      const subjects = document.getElementById("subjects").value;
+      const form = document.getElementById("marksForm");
+      form.innerHTML = "";
+
+      if (subjects < 1) {
+        form.innerHTML = "<p style='color:red;'>Please enter a valid number of subjects.</p>";
+        return;
+      }
+
+      let fieldsHTML = "<p class='subtitle'>Enter Grade & Credits</p>";
+      for (let i = 1; i <= subjects; i++) {
+        fieldsHTML += `
+          <div class="subject-row">
+            <div>
+              <label>Subject ${i} Grade</label>
+              <select id="gp${i}">
+                <option value="10">S (10)</option>
+                <option value="9">A (9)</option>
+                <option value="8">B (8)</option>
+                <option value="7">C (7)</option>
+                <option value="6">D (6)</option>
+                <option value="5">E (5)</option>
+                <option value="0">F (0 - Fail)</option>
+              </select>
+            </div>
+            <div>
+              <label>Subject ${i} Credits</label>
+              <input type="number" id="cr${i}" min="1" placeholder="Credits"/>
+            </div>
+          </div>
+        `;
+      }
+      form.innerHTML = fieldsHTML;
+    }
+
+    function calculateCGPA() {
+      const subjects = document.getElementById("subjects").value;
+      let totalPoints = 0, totalCredits = 0;
+
+      for (let i = 1; i <= subjects; i++) {
+        const gp = parseFloat(document.getElementById(`gp${i}`).value);
+        const cr = parseInt(document.getElementById(`cr${i}`).value);
+
+        if (!isNaN(gp) && !isNaN(cr)) {
+          totalPoints += gp * cr;
+          totalCredits += cr;
+        }
+      }
+
+      const resultDiv = document.getElementById("result");
+
+      if (totalCredits === 0) {
+        resultDiv.style.display = "block";
+        resultDiv.innerHTML = "⚠️ Please enter valid credits for all subjects.";
+        return;
+      }
+
+      const cgpa = (totalPoints / totalCredits).toFixed(2);
+      const percentage = (cgpa * 9.5).toFixed(2);
+
+      resultDiv.style.display = "block";
+      resultDiv.innerHTML = `
+        🎓 <b>CGPA:</b> ${cgpa} <br/>
+        📊 <b>Percentage:</b> ${percentage}%
+      `;
+    }
+  </script>
+</body>
+</html>
